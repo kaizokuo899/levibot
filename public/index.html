@@ -5,13 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>L3V1 // KYOKA SUIGETSU</title>
   <script src="/socket.io/socket.io.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Orbitron:wght@500;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Orbitron:wght@500;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --primary: #a855f7;
+      --violet: #9333ea;
+      --violet-bright: #c084fc;
       --crimson: #e11d48;
-      --glass: rgba(15, 10, 25, 0.78);
-      --border: rgba(168, 85, 247, 0.35);
+      --surface: rgba(16, 10, 28, 0.78);
+      --card: rgba(24, 15, 42, 0.72);
+      --border: rgba(168, 85, 247, 0.34);
+      --border-glow: rgba(192, 132, 252, 0.65);
     }
 
     * {
@@ -22,280 +25,367 @@
 
     body {
       font-family: 'Poppins', sans-serif;
-      color: #f3e8ff;
+      color: #f5f0ff;
       min-height: 100vh;
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 18px;
-      background-color: #07040d;
+      padding: 20px 14px;
+      background: #07040e;
       overflow-x: hidden;
       position: relative;
     }
 
-    .bg-wallpaper {
+    .bg-layer {
       position: fixed;
       inset: 0;
-      background: linear-gradient(to bottom, rgba(7, 4, 13, 0.72), rgba(7, 4, 13, 0.88)),
+      background:
+        radial-gradient(circle at 50% 18%, rgba(147, 51, 234, 0.24), transparent 55%),
+        radial-gradient(circle at 80% 78%, rgba(225, 29, 72, 0.14), transparent 50%),
+        linear-gradient(180deg, rgba(7, 4, 14, 0.68) 0%, rgba(7, 4, 14, 0.9) 100%),
         url('https://wallpaperaccess.com/full/1111458.jpg') center/cover no-repeat;
       z-index: -2;
-      animation: slowZoom 18s infinite alternate ease-in-out;
+      animation: bgFloat 20s infinite alternate ease-in-out;
     }
 
-    .reiatsu-aura {
+    @keyframes bgFloat {
+      0% { transform: scale(1) translateY(0px); }
+      100% { transform: scale(1.07) translateY(-10px); }
+    }
+
+    .grid-sheen {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at 50% 35%, rgba(168, 85, 247, 0.22), rgba(225, 29, 72, 0.08) 45%, transparent 75%);
+      background-image: linear-gradient(rgba(168, 85, 247, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(168, 85, 247, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
       z-index: -1;
       pointer-events: none;
     }
 
-    @keyframes slowZoom {
-      from { transform: scale(1); }
-      to { transform: scale(1.08); }
-    }
-
-    .panel {
+    .shell {
       width: 100%;
-      max-width: 500px;
-      background: var(--glass);
-      backdrop-filter: blur(14px);
+      max-width: 490px;
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 22px;
-      box-shadow: 0 0 35px rgba(168, 85, 247, 0.18);
+      border-radius: 22px;
+      padding: 24px 20px;
+      box-shadow:
+        0 0 40px rgba(147, 51, 234, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
-    .header {
+    .hero {
       text-align: center;
-      margin-bottom: 18px;
-      border-bottom: 1px solid rgba(168, 85, 247, 0.2);
-      padding-bottom: 14px;
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid rgba(168, 85, 247, 0.22);
     }
 
-    .title {
+    .hero-title {
       font-family: 'Cinzel', serif;
-      font-size: 1.55rem;
+      font-size: 1.7rem;
       font-weight: 900;
-      letter-spacing: 2px;
-      color: #fff;
-      text-shadow: 0 0 14px rgba(168, 85, 247, 0.8);
+      letter-spacing: 2.5px;
+      color: #ffffff;
+      text-shadow: 0 0 18px rgba(168, 85, 247, 0.85);
     }
 
-    .subtitle {
+    .hero-sub {
       font-family: 'Orbitron', sans-serif;
-      font-size: 0.72rem;
-      color: #c084fc;
-      letter-spacing: 2px;
-      margin-top: 4px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 2.4px;
+      color: var(--violet-bright);
+      margin-top: 6px;
     }
 
-    .status-bar {
+    .status-pill-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: rgba(255, 255, 255, 0.04);
+      background: var(--card);
       border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 12px;
-      padding: 10px 14px;
+      border-radius: 14px;
+      padding: 12px 15px;
       margin-bottom: 16px;
-      font-size: 0.85rem;
+      font-size: 0.86rem;
     }
 
-    .badge {
-      padding: 4px 10px;
-      border-radius: 999px;
+    .status-label {
+      color: #d8c8f0;
+    }
+
+    .status-label strong {
+      color: #ffffff;
       font-weight: 600;
-      font-size: 0.75rem;
-      background: rgba(225, 29, 72, 0.2);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      background: rgba(225, 29, 72, 0.16);
       color: #fda4af;
       border: 1px solid rgba(225, 29, 72, 0.45);
     }
 
-    .badge.online {
-      background: rgba(34, 197, 94, 0.2);
-      color: #86efac;
-      border-color: rgba(34, 197, 94, 0.45);
+    .pill::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #fb7185;
     }
 
-    .section {
-      margin-bottom: 16px;
-      padding: 14px;
-      border-radius: 14px;
-      background: rgba(10, 6, 18, 0.65);
-      border: 1px solid rgba(168, 85, 247, 0.2);
+    .pill.online {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.45);
     }
 
-    .section-title {
+    .pill.online::before {
+      background: #34d399;
+      box-shadow: 0 0 8px #34d399;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(168, 85, 247, 0.24);
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 15px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .card-head {
       font-family: 'Orbitron', sans-serif;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 1.4px;
       color: #e9d5ff;
-      margin-bottom: 10px;
-      letter-spacing: 1px;
-    }
-
-    .input {
-      width: 100%;
-      padding: 11px 12px;
-      margin-bottom: 10px;
-      border-radius: 10px;
-      border: 1px solid rgba(168, 85, 247, 0.3);
-      background: rgba(0, 0, 0, 0.45);
-      color: #fff;
-      font-size: 0.9rem;
-      outline: none;
-    }
-
-    .input:focus {
-      border-color: var(--primary);
-    }
-
-    .btn-row {
+      margin-bottom: 12px;
       display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .field {
+      width: 100%;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      border-radius: 11px;
+      border: 1px solid rgba(168, 85, 247, 0.28);
+      background: rgba(9, 5, 18, 0.75);
+      color: #ffffff;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .field::placeholder {
+      color: #9e8fb8;
+    }
+
+    .field:focus {
+      border-color: var(--violet-bright);
+      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.18);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
 
-    button {
-      flex: 1;
-      padding: 11px 14px;
+    .btn {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 11px;
       border: none;
-      border-radius: 10px;
-      font-weight: 600;
+      font-family: 'Poppins', sans-serif;
       font-size: 0.85rem;
+      font-weight: 600;
       cursor: pointer;
-      transition: 0.2s ease;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
     }
 
-    .btn-primary {
-      background: linear-gradient(135deg, #9333ea, #c026d3);
-      color: #fff;
-    }
-
-    .btn-danger {
-      background: rgba(225, 29, 72, 0.22);
-      color: #fecdd3;
-      border: 1px solid rgba(225, 29, 72, 0.5);
-    }
-
-    button:active {
+    .btn:active {
       transform: scale(0.98);
     }
 
-    .code-box {
+    .btn-violet {
+      background: linear-gradient(135deg, #7e22ce, #a855f7);
+      color: #ffffff;
+      box-shadow: 0 6px 20px rgba(147, 51, 234, 0.35);
+    }
+
+    .btn-violet:hover {
+      box-shadow: 0 8px 24px rgba(168, 85, 247, 0.5);
+    }
+
+    .btn-crimson-outline {
+      background: rgba(136, 19, 55, 0.32);
+      color: #fecdd3;
+      border: 1px solid rgba(225, 29, 72, 0.45);
+    }
+
+    .btn-gradient {
+      background: linear-gradient(90deg, #7e22ce 0%, #c026d3 55%, #e11d48 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 22px rgba(225, 29, 72, 0.25);
+    }
+
+    .pair-display {
       margin-top: 12px;
-      padding: 12px;
-      border-radius: 10px;
+      padding: 13px;
+      border-radius: 12px;
       text-align: center;
-      background: rgba(168, 85, 247, 0.14);
-      border: 1px dashed rgba(192, 132, 252, 0.6);
+      background: rgba(147, 51, 234, 0.16);
+      border: 1px dashed var(--border-glow);
       font-family: 'Orbitron', sans-serif;
-      font-size: 1.2rem;
-      letter-spacing: 3px;
-      color: #f5d0fe;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 3.5px;
+      color: #fae8ff;
       display: none;
     }
 
-    .logs {
-      height: 165px;
+    .console-box {
+      height: 175px;
       overflow-y: auto;
-      padding: 10px;
-      border-radius: 10px;
-      background: rgba(0, 0, 0, 0.6);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      font-size: 0.78rem;
-      line-height: 1.45;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(5, 3, 10, 0.88);
+      border: 1px solid rgba(168, 85, 247, 0.22);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.76rem;
+      line-height: 1.5;
     }
 
-    .log-item { margin-bottom: 6px; word-break: break-word; }
+    .log-entry { margin-bottom: 5px; word-break: break-word; }
     .log-info { color: #cbd5e1; }
-    .log-success { color: #86efac; }
+    .log-success { color: #6ee7b7; }
     .log-error { color: #fda4af; }
   </style>
 </head>
 <body>
-  <div class="bg-wallpaper"></div>
-  <div class="reiatsu-aura"></div>
+  <div class="bg-layer"></div>
+  <div class="grid-sheen"></div>
 
-  <div class="panel">
-    <div class="header">
-      <div class="title">L3V1 CONTROL</div>
-      <div class="subtitle">KYOKA SUIGETSU // BOT PAIRING</div>
+  <main class="shell">
+    <header class="hero">
+      <h1 class="hero-title">L3V1 CONTROL</h1>
+      <div class="hero-sub">KYOKA SUIGETSU // DASHBOARD</div>
+    </header>
+
+    <div class="status-pill-row">
+      <div class="status-label">Number: <strong id="connNumber">Not Connected</strong></div>
+      <span id="statusPill" class="pill">Offline</span>
     </div>
 
-    <div class="status-bar">
-      <div>Number: <strong id="connNumber">Not Connected</strong></div>
-      <span id="statusBadge" class="badge">Offline</span>
-    </div>
-
-    <div class="section">
-      <div class="section-title">1. AUTH & WHATSAPP PAIRING</div>
-      <input id="passwordInput" class="input" type="password" autocomplete="off" placeholder="Enter Password" />
-      <input id="phoneInput" class="input" type="text" placeholder="WhatsApp Number with country code (e.g. 919876543210)" />
-      <div class="btn-row">
-        <button class="btn-primary" onclick="pairBot()">Generate Pairing Code</button>
-        <button class="btn-danger" onclick="stopBot()">Logout</button>
+    <section class="card">
+      <div class="card-head">
+        <span>1. AUTH &amp; WHATSAPP PAIRING</span>
       </div>
-      <div id="pairingCodeBox" class="code-box"></div>
-    </div>
+      <input id="authPass" class="field" type="password" autocomplete="off" placeholder="Master Password (LEVI)" />
+      <input id="authPhone" class="field" type="text" placeholder="WhatsApp Number with country code (e.g. 919876543210)" />
+      <div class="row-2">
+        <button class="btn btn-violet" onclick="requestPairing()">Generate Pairing Code</button>
+        <button class="btn btn-crimson-outline" onclick="logoutSession()">Logout</button>
+      </div>
+      <div id="pairBox" class="pair-display"></div>
+    </section>
 
-    <div class="section">
-      <div class="section-title">2. LIVE SYSTEM LOGS</div>
-      <div id="logsBox" class="logs"></div>
-    </div>
-  </div>
+    <section class="card">
+      <div class="card-head">
+        <span>2. REMOTE MESSAGE / COMMAND</span>
+      </div>
+      <input id="remoteTarget" class="field" type="text" placeholder="Target Number or JID (e.g. 919876543210 or ...@g.us)" />
+      <input id="remoteMsg" class="field" type="text" placeholder="Message or command (e.g. *check or Hello)" />
+      <button class="btn btn-gradient" onclick="sendRemote()">Send Message</button>
+    </section>
+
+    <section class="card" style="margin-bottom: 0;">
+      <div class="card-head">
+        <span>3. LIVE SYSTEM LOGS</span>
+      </div>
+      <div id="consoleBox" class="console-box"></div>
+    </section>
+  </main>
 
   <script>
     const socket = io();
-    const statusBadge = document.getElementById('statusBadge');
+    const statusPill = document.getElementById('statusPill');
     const connNumber = document.getElementById('connNumber');
-    const pairingCodeBox = document.getElementById('pairingCodeBox');
-    const logsBox = document.getElementById('logsBox');
+    const pairBox = document.getElementById('pairBox');
+    const consoleBox = document.getElementById('consoleBox');
 
-    function addLog(type, text) {
-      const div = document.createElement('div');
-      div.className = `log-item log-${type || 'info'}`;
-      div.textContent = text;
-      logsBox.appendChild(div);
-      logsBox.scrollTop = logsBox.scrollHeight;
+    function appendLog(type, text) {
+      const el = document.createElement('div');
+      el.className = `log-entry log-${type || 'info'}`;
+      el.textContent = text;
+      consoleBox.appendChild(el);
+      consoleBox.scrollTop = consoleBox.scrollHeight;
     }
 
-    function pairBot() {
-      const password = document.getElementById('passwordInput').value.trim();
-      const phone = document.getElementById('phoneInput').value.trim();
+    function requestPairing() {
+      const password = document.getElementById('authPass').value.trim();
+      const phone = document.getElementById('authPhone').value.trim();
       if (!password || !phone) {
-        return addLog('error', '⚠️ Password aur WhatsApp number dono daalo.');
+        return appendLog('error', '⚠️ Master Password aur WhatsApp number dono daalo.');
       }
-      pairingCodeBox.style.display = 'none';
+      pairBox.style.display = 'none';
       socket.emit('start_bot', { password, phone });
     }
 
-    function stopBot() {
-      const password = document.getElementById('passwordInput').value.trim();
+    function logoutSession() {
+      const password = document.getElementById('authPass').value.trim();
       if (!password) {
-        return addLog('error', '⚠️ Password daalo.');
+        return appendLog('error', '⚠️ Master Password daalo.');
       }
-      pairingCodeBox.style.display = 'none';
+      pairBox.style.display = 'none';
       socket.emit('stop_bot', { password });
+    }
+
+    function sendRemote() {
+      const password = document.getElementById('authPass').value.trim();
+      const target = document.getElementById('remoteTarget').value.trim();
+      const message = document.getElementById('remoteMsg').value.trim();
+      if (!password) {
+        return appendLog('error', '⚠️ Pehle Master Password daalo.');
+      }
+      if (!target || !message) {
+        return appendLog('error', '⚠️ Target Number/JID aur Message dono daalo.');
+      }
+      socket.emit('send_message', { password, target, message });
     }
 
     socket.on('status_update', (state) => {
       connNumber.textContent = state.connectedNumber || 'Not Connected';
       if (state.status === 'Online') {
-        statusBadge.textContent = 'Online';
-        statusBadge.classList.add('online');
+        statusPill.textContent = 'Online';
+        statusPill.classList.add('online');
       } else {
-        statusBadge.textContent = 'Offline';
-        statusBadge.classList.remove('online');
+        statusPill.textContent = 'Offline';
+        statusPill.classList.remove('online');
       }
     });
 
     socket.on('pairing_code', (code) => {
-      pairingCodeBox.textContent = code;
-      pairingCodeBox.style.display = 'block';
+      pairBox.textContent = code;
+      pairBox.style.display = 'block';
     });
 
     socket.on('log', (data) => {
-      addLog(data.type, data.msg);
+      appendLog(data.type, data.msg);
     });
   </script>
 </body>
