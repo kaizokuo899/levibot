@@ -15,7 +15,6 @@ const {
 const { Boom } = require('@hapi/boom');
 const pino = require('pino');
 const fs = require('fs');
-require('dotenv').config();
 
 const ADMIN_PASSWORD = 'LEVIDADDY09';
 
@@ -181,7 +180,6 @@ function setBotState(status, connectedNumber) {
   io.emit('status_update', botState);
 }
 
-// ====================== GROUP MODERATION CONFIG ======================
 let gcModConfig = loadJson(GC_MOD_FILE, {});
 function saveGcMod() {
   saveJson(GC_MOD_FILE, gcModConfig);
@@ -518,7 +516,6 @@ let ultradescTextIndex = 0;
 const tgsCounters = new Map();
 const hakiCounters = new Map();
 
-// ====================== LOOP REGISTRY & INSTANT STOP ======================
 const loopEntries = new Map();
 const activeSwipeTargets = new Map();
 const activeSvTargets = new Map();
@@ -721,7 +718,6 @@ function countLoopsByType(type) {
   return count;
 }
 
-// ====================== MULTI-BOT ENGINE ======================
 class CommandBus {
   constructor() { this.botSessions = new Map(); }
   registerBot(id, s) { this.botSessions.set(id, s); }
@@ -887,7 +883,6 @@ class BotManager {
 
 const botManager = new BotManager();
 
-// ====================== WELCOME & GOODBYE HANDLER ======================
 async function handleParticipantsUpdate(sock, ev) {
   try {
     if (!ev?.id || !Array.isArray(ev.participants)) return;
@@ -922,7 +917,6 @@ async function handleParticipantsUpdate(sock, ev) {
   } catch {}
 }
 
-// ====================== MESSAGE HANDLER ======================
 async function processMessage(sock, m, sessionObj = null) {
   try {
     if (!m?.key?.remoteJid || !m?.message) return;
@@ -1832,7 +1826,6 @@ async function processMessage(sock, m, sessionObj = null) {
       return sock.sendMessage(chat, { text: c ? `🗑️ Removed ${c} bot(s).` : '✨ Bot not found.' });
     }
 
-    // ====================== TGS ======================
     if (cmd === 'tgsadd') {
       const t = args.join(' ').trim();
       if (!t) return sock.sendMessage(chat, { text: `✨ 𝐔𝐬𝐚𝐠𝐞: \`${PREFIX}tgsadd <text>\`` });
@@ -1918,7 +1911,6 @@ async function processMessage(sock, m, sessionObj = null) {
       return;
     }
 
-    // ====================== HAKI ======================
     if (cmd === 'hakiadd') {
       const t = args.join(' ').trim();
       if (!t) return sock.sendMessage(chat, { text: `✨ 𝐔𝐬𝐚𝐠𝐞: \`${PREFIX}hakiadd <text>\`` });
@@ -2001,7 +1993,6 @@ async function processMessage(sock, m, sessionObj = null) {
       return;
     }
 
-    // ====================== CS ======================
     if (cmd === 'csadd') {
       const t = args.join(' ').trim();
       if (!t) return sock.sendMessage(chat, { text: `✨ 𝐔𝐬𝐚𝐠𝐞: \`${PREFIX}csadd <text>\`` });
@@ -2066,7 +2057,6 @@ async function processMessage(sock, m, sessionObj = null) {
       return;
     }
 
-    // ====================== NTE ======================
     if (cmd === 'nteadd') {
       const t = args.join(' ').trim();
       if (!t) return sock.sendMessage(chat, { text: `✨ 𝐔𝐬𝐚𝐠𝐞: \`${PREFIX}nteadd <text>\`` });
@@ -2136,7 +2126,6 @@ async function processMessage(sock, m, sessionObj = null) {
       return;
     }
 
-    // ====================== XS ======================
     if (cmd === 'xsadd') {
       const isImg = m.message.imageMessage || m.message.extendedTextMessage?.contextInfo?.quotedMessage?.imageMessage;
       if (!isImg) return sock.sendMessage(chat, { text: '✨ Reply to an image to save XS media.' });
@@ -2222,7 +2211,6 @@ async function processMessage(sock, m, sessionObj = null) {
       return;
     }
 
-    // ====================== NIKA ======================
     if (cmd === 'nika') {
       const resolved = await resolveTargetChat(chat, senderNum, isDM);
       if (!resolved.ok) return sock.sendMessage(chat, { text: `✨ Bind GC via \`${PREFIX}startgc [ms] <link>\` or use in a group.` });
@@ -2268,7 +2256,6 @@ async function processMessage(sock, m, sessionObj = null) {
       return;
     }
 
-    // ====================== XD ======================
     if (cmd === 'xd') {
       const resolved = await resolveTargetChat(chat, senderNum, isDM);
       if (!resolved.ok) return sock.sendMessage(chat, { text: `✨ Bind GC via \`${PREFIX}startgc [ms] <link>\` or use in a group.` });
@@ -2310,7 +2297,6 @@ async function processMessage(sock, m, sessionObj = null) {
       return;
     }
 
-    // ====================== KID ======================
     if (cmd === 'kid') {
       const resolved = await resolveTargetChat(chat, senderNum, isDM);
       if (!resolved.ok) return sock.sendMessage(chat, { text: `✨ Bind GC via \`${PREFIX}startgc [ms] <link>\` or use in a group.` });
@@ -2352,7 +2338,6 @@ async function processMessage(sock, m, sessionObj = null) {
       return;
     }
 
-    // ====================== PARK ======================
     if (cmd === 'park') {
       const resolved = await resolveTargetChat(chat, senderNum, isDM);
       if (!resolved.ok) return sock.sendMessage(chat, { text: `✨ Bind GC via \`${PREFIX}startgc [ms] <link>\` or use in a group.` });
@@ -2391,7 +2376,6 @@ async function processMessage(sock, m, sessionObj = null) {
       return;
     }
 
-    // ====================== GODNC ======================
     if (cmd === 'godnc') {
       const resolved = await resolveTargetChat(chat, senderNum, isDM);
       if (!resolved.ok) return sock.sendMessage(chat, { text: `✨ Bind GC via \`${PREFIX}startgc [ms] <link>\` or use in a group.` });
@@ -2449,7 +2433,6 @@ async function processMessage(sock, m, sessionObj = null) {
       return;
     }
 
-    // ====================== ULTRADESC & UNIQUESPM ======================
     if (cmd === 'ultradesc') {
       const resolved = await resolveTargetChat(chat, senderNum, isDM);
       if (!resolved.ok) return sock.sendMessage(chat, { text: `✨ Bind GC via \`${PREFIX}startgc [ms] <link>\` or use in a group.` });
@@ -2538,7 +2521,6 @@ async function processMessage(sock, m, sessionObj = null) {
       return;
     }
 
-    // ====================== SV & SWIPE ======================
     if (cmd === 'sv') {
       const ctx = m.message.extendedTextMessage?.contextInfo;
       const rawT = ctx?.participant || ctx?.mentionedJid?.[0] || normalizeJid(args[0]);
@@ -2631,7 +2613,6 @@ ${getFreshTagline()}`
   }
 }
 
-// ====================== BOOTLOADER & DASHBOARD PAIRING ======================
 let isStartingMain = false;
 let pendingPairingPhone = null;
 
@@ -2781,7 +2762,6 @@ if (fs.existsSync(path.join(SESSION_DIR, 'creds.json'))) {
   startBot();
 }
 
-// Keep-alive ping every 5 minutes
 setInterval(() => {
   const appUrl = process.env.RENDER_EXTERNAL_URL || `http://127.0.0.1:${process.env.PORT || 3000}`;
   fetch(`${appUrl}/health`).catch(() => {});
