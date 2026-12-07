@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>L3V1 // KYOKA SUIGETSU</title>
+  <script src="/socket.io/socket.io.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Orbitron:wght@500;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #a855f7;
+      --crimson: #e11d48;
+      --glass: rgba(15, 10, 25, 0.78);
+      --border: rgba(168, 85, 247, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      color: #f3e8ff;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 18px;
+      background-color: #07040d;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .bg-wallpaper {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(7, 4, 13, 0.72), rgba(7, 4, 13, 0.88)),
+        url('https://wallpaperaccess.com/full/1111458.jpg') center/cover no-repeat;
+      z-index: -2;
+      animation: slowZoom 18s infinite alternate ease-in-out;
+    }
+
+    .reiatsu-aura {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 35%, rgba(168, 85, 247, 0.22), rgba(225, 29, 72, 0.08) 45%, transparent 75%);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    @keyframes slowZoom {
+      from { transform: scale(1); }
+      to { transform: scale(1.08); }
+    }
+
+    .panel {
+      width: 100%;
+      max-width: 500px;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 0 35px rgba(168, 85, 247, 0.18);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 18px;
+      border-bottom: 1px solid rgba(168, 85, 247, 0.2);
+      padding-bottom: 14px;
+    }
+
+    .title {
+      font-family: 'Cinzel', serif;
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #fff;
+      text-shadow: 0 0 14px rgba(168, 85, 247, 0.8);
+    }
+
+    .subtitle {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.72rem;
+      color: #c084fc;
+      letter-spacing: 2px;
+      margin-top: 4px;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-size: 0.85rem;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.75rem;
+      background: rgba(225, 29, 72, 0.2);
+      color: #fda4af;
+      border: 1px solid rgba(225, 29, 72, 0.45);
+    }
+
+    .badge.online {
+      background: rgba(34, 197, 94, 0.2);
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+
+    .section {
+      margin-bottom: 16px;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(10, 6, 18, 0.65);
+      border: 1px solid rgba(168, 85, 247, 0.2);
+    }
+
+    .section-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.78rem;
+      color: #e9d5ff;
+      margin-bottom: 10px;
+      letter-spacing: 1px;
+    }
+
+    .input {
+      width: 100%;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      background: rgba(0, 0, 0, 0.45);
+      color: #fff;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .input:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    button {
+      flex: 1;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #9333ea, #c026d3);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: rgba(225, 29, 72, 0.22);
+      color: #fecdd3;
+      border: 1px solid rgba(225, 29, 72, 0.5);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .code-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      text-align: center;
+      background: rgba(168, 85, 247, 0.14);
+      border: 1px dashed rgba(192, 132, 252, 0.6);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.2rem;
+      letter-spacing: 3px;
+      color: #f5d0fe;
+      display: none;
+    }
+
+    .logs {
+      height: 165px;
+      overflow-y: auto;
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.78rem;
+      line-height: 1.45;
+    }
+
+    .log-item { margin-bottom: 6px; word-break: break-word; }
+    .log-info { color: #cbd5e1; }
+    .log-success { color: #86efac; }
+    .log-error { color: #fda4af; }
+  </style>
+</head>
+<body>
+  <div class="bg-wallpaper"></div>
+  <div class="reiatsu-aura"></div>
+
+  <div class="panel">
+    <div class="header">
+      <div class="title">L3V1 CONTROL</div>
+      <div class="subtitle">KYOKA SUIGETSU // BOT PAIRING</div>
+    </div>
+
+    <div class="status-bar">
+      <div>Number: <strong id="connNumber">Not Connected</strong></div>
+      <span id="statusBadge" class="badge">Offline</span>
+    </div>
+
+    <div class="section">
+      <div class="section-title">1. AUTH & WHATSAPP PAIRING</div>
+      <input id="passwordInput" class="input" type="password" autocomplete="off" placeholder="Enter Password" />
+      <input id="phoneInput" class="input" type="text" placeholder="WhatsApp Number with country code (e.g. 919876543210)" />
+      <div class="btn-row">
+        <button class="btn-primary" onclick="pairBot()">Generate Pairing Code</button>
+        <button class="btn-danger" onclick="stopBot()">Logout</button>
+      </div>
+      <div id="pairingCodeBox" class="code-box"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">2. LIVE SYSTEM LOGS</div>
+      <div id="logsBox" class="logs"></div>
+    </div>
+  </div>
+
+  <script>
+    const socket = io();
+    const statusBadge = document.getElementById('statusBadge');
+    const connNumber = document.getElementById('connNumber');
+    const pairingCodeBox = document.getElementById('pairingCodeBox');
+    const logsBox = document.getElementById('logsBox');
+
+    function addLog(type, text) {
+      const div = document.createElement('div');
+      div.className = `log-item log-${type || 'info'}`;
+      div.textContent = text;
+      logsBox.appendChild(div);
+      logsBox.scrollTop = logsBox.scrollHeight;
+    }
+
+    function pairBot() {
+      const password = document.getElementById('passwordInput').value.trim();
+      const phone = document.getElementById('phoneInput').value.trim();
+      if (!password || !phone) {
+        return addLog('error', '⚠️ Password aur WhatsApp number dono daalo.');
+      }
+      pairingCodeBox.style.display = 'none';
+      socket.emit('start_bot', { password, phone });
+    }
+
+    function stopBot() {
+      const password = document.getElementById('passwordInput').value.trim();
+      if (!password) {
+        return addLog('error', '⚠️ Password daalo.');
+      }
+      pairingCodeBox.style.display = 'none';
+      socket.emit('stop_bot', { password });
+    }
+
+    socket.on('status_update', (state) => {
+      connNumber.textContent = state.connectedNumber || 'Not Connected';
+      if (state.status === 'Online') {
+        statusBadge.textContent = 'Online';
+        statusBadge.classList.add('online');
+      } else {
+        statusBadge.textContent = 'Offline';
+        statusBadge.classList.remove('online');
+      }
+    });
+
+    socket.on('pairing_code', (code) => {
+      pairingCodeBox.textContent = code;
+      pairingCodeBox.style.display = 'block';
+    });
+
+    socket.on('log', (data) => {
+      addLog(data.type, data.msg);
+    });
+  </script>
+</body>
+</html>
